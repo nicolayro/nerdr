@@ -48,7 +48,7 @@ Midlertidige, til prefikstastene fra TUI-en kommer.
 | Cmd+D | diffen til mappa, eller det `nerdr diff` sist ba om, fra jetdiff, i stedet for terminalen i kortet, eller tilbake |
 | c eller dobbeltklikk | i diffen: kommentar på linja, som Claude-en får når du trykker Enter |
 | Cmd+↓ eller F4 | i diffen: Neovim på linja, i et kort ved siden av. Når du går ut, er du tilbake i diffen |
-| Cmd+B | skjul eller vis lista |
+| Cmd+S | skjul eller vis lista |
 | Cmd+G | flatt eller lilla og turkis bak vinduet |
 | Cmd+I | vis eller skjul det Claude sa sist, under tittelen på kortet |
 | Cmd+H J K L / Cmd+piler | kortet til venstre, under, over eller til høyre i vinduet. Fra kortet lengst til venstre går et nytt trykk til venstre inn i lista, når den vises |

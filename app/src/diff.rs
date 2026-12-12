@@ -20,6 +20,7 @@ pub fn setup(cx: &mut App) {
         let mut settings = jetdiff_ui::Settings::new(&config, env!("CARGO_PKG_VERSION"));
         settings.theme = jetdiff_ui::UiTheme::new(&theme(&NERDR));
         settings.compact_keymap_bar = true;
+        settings.flat_file_list = true;
         cx.set_global(settings);
     }
 }

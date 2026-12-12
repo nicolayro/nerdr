@@ -46,7 +46,7 @@ De som er ferdige og som du har sett, står nederst.
 | `Cmd+T` | nytt skall i mappa du står i |
 | `Cmd+1`–`9` | kort nummer 1–9 |
 | `Cmd+H` `J` `K` `L` eller `Cmd+piler` | terminalen ved siden av. Lengst til venstre går du inn i lista, der `↑` `↓` går mellom agentene så lenge du holder `Cmd` |
-| `Cmd+B` | skjul eller vis lista |
+| `Cmd+S` | skjul eller vis lista |
 | `Cmd+pluss` `Cmd+minus` `Cmd+0` | større, mindre eller vanlig skrift |
 | `Cmd+Q` | avslutt, Claude-ene kjører videre |
 

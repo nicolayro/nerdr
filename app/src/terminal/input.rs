@@ -142,7 +142,7 @@ impl TerminalView {
                 self.set_zoom(None, window);
                 None
             }
-            "b" => {
+            "s" => {
                 self.toggle_list(window);
                 None
             }
