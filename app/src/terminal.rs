@@ -601,7 +601,8 @@ impl TerminalView {
                 if v.card_of(&terminal).and_then(|c| c.diff.as_ref()).map(|d| d.bedt) != asked {
                     return;
                 }
-                let diff = read.and_then(|read| crate::diff::open(read, cx));
+                let size = f32::from(v.metrics.size);
+                let diff = read.and_then(|read| crate::diff::open(read, size, cx));
                 v.set_diff(terminal, diff, window, cx);
                 cx.notify();
             });

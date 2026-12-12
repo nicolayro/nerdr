@@ -19,6 +19,7 @@ pub fn setup(cx: &mut App) {
     if let Ok(config) = jetdiff_app::config::load() {
         let mut settings = jetdiff_ui::Settings::new(&config, env!("CARGO_PKG_VERSION"));
         settings.theme = jetdiff_ui::UiTheme::new(&theme(&NERDR));
+        settings.font_size = crate::terminal::font_size();
         settings.compact_keymap_bar = true;
         settings.flat_file_list = true;
         cx.set_global(settings);
@@ -128,7 +129,9 @@ pub fn read(folder: &Path, pr: Option<&str>) -> Result<Read, String> {
     Ok(Read::Folder(read))
 }
 
-pub fn open(read: Read, cx: &mut App) -> Diff {
+/// `font_size` is the zoom the terminal has now. `Settings.font_size` is where `ResetZoom` goes
+/// back to, so it is only lent to `RepoView::new`.
+pub fn open(read: Read, font_size: f32, cx: &mut App) -> Diff {
     if !cx.has_global::<jetdiff_ui::Settings>() {
         return Err(jetdiff_app::config::load().err().unwrap_or_default());
     }
@@ -141,7 +144,10 @@ pub fn open(read: Read, cx: &mut App) -> Diff {
             (jetdiff_app::RepoSource::pull_request(repo).map_err(|e| format!("Ingen diff for PR-en: {e}"))?, None)
         }
     };
-    Ok(cx.new(|cx| RepoView::new(source, commits, cx)))
+    let base = std::mem::replace(&mut cx.global_mut::<jetdiff_ui::Settings>().font_size, font_size);
+    let view = cx.new(|cx| RepoView::new(source, commits, cx));
+    cx.global_mut::<jetdiff_ui::Settings>().font_size = base;
+    Ok(view)
 }
 
 /// `#12` from a link to the PR.
