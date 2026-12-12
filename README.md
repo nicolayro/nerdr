@@ -21,7 +21,7 @@ appen til den nye. Claude-ene fortsetter samtalen sin.
 
 ## Kom i gang
 
-1. Åpne nerdr fra Spotlight.
+1. Åpne nerdr fra Spotlight, eller skriv `nerdr` i en terminal.
 2. Trykk `Cmd+N`, eller klikk «Ny oppgave» øverst i lista. Skriv noen bokstaver
    av mappa og trykk `⏎`, så starter Claude der.
 3. Eller trykk `Cmd+Shift+N` og skriv hva du vil ha gjort. Claude finner mappa selv.
@@ -62,9 +62,10 @@ Krysset på et kort stopper Claude-en med en gang, uten å spørre.
 
 ## I terminalen
 
-`nerdr` i en terminalfane gir den samme lista som et TUI, så du kan bruke det i
-stedet for appen eller ved siden av. Det har også kommandoer for script og
-agenter, som `nerdr liste --json`. Alt står i [docs/terminal.md](docs/terminal.md).
+`nerdr` i en terminal åpner appen. `nerdr --tui` gir den samme lista som et TUI
+i terminalfanen. TUI-et vedlikeholdes, men nye funksjoner kommer bare i appen.
+`nerdr` har også kommandoer for script og agenter, som
+`nerdr liste --json`. Alt står i [docs/terminal.md](docs/terminal.md).
 
 ## Avinstaller
 
@@ -89,8 +90,9 @@ sett `NERDR_CORE`. Appen bygges for seg, se [app/README.md](app/README.md).
 
 ## Utvikle
 
-- `cargo run` starter nerdr. Testene og `scripts/tui-test.sh` bygger kjernen i
-  `target/kjerne` når `NERDR_CORE` ikke er satt.
+- `cargo run -- --tui` starter TUI-et, og `scripts/app.sh` appen. Testene og
+  `scripts/tui-test.sh` bygger kjernen i `target/kjerne` når `NERDR_CORE` ikke
+  er satt.
 - `scripts/tui-test.sh` kjører nerdr mot en falsk Claude og en isolert kjerne,
   i en egen tmux-server som bare er verten for nerdr. Den trenger tmux.
 - `scripts/eksempel.sh` åpner appen mot en egen kjerne, til skjermbilder, med
