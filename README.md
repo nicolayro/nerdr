@@ -87,8 +87,14 @@ Innstillingene i `~/.config/nerdr` og `~/.local/share/nerdr` står igjen, og kan
 
 ## Bygge fra kildekoden
 
-Krever Rust 1.85 eller nyere, og Zig for å bygge Ghostty til `nerdr-core`
-(versjonen står i `core/CLAUDE.md`).
+Krever [rustup](https://rustup.rs), som henter Rust-versjonen i `rust-toolchain.toml`
+selv, og Zig 0.17 for å bygge Ghostty til `nerdr-core`. Byggingen sier fra hvis Zig
+er for gammel.
+
+Appen trenger i tillegg disse pakkene på Linux, med Vulkan for å tegne:
+
+- Fedora: `sudo dnf install gcc libxkbcommon-devel libxkbcommon-x11-devel libxcb-devel vulkan-loader mesa-vulkan-drivers`
+- Debian og Ubuntu: `sudo apt install build-essential libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libvulkan1 mesa-vulkan-drivers`
 
 ```
 core/scripts/fetch-ghostty.sh
