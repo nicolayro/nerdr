@@ -109,9 +109,14 @@ impl Render for TerminalView {
                     return;
                 }
                 match (e.click_count, topbar::own_frame(window)) {
+                    // macOS does what the double click is set to in System Settings.
                     (2, false) => window.titlebar_double_click(),
+                    // No desktop sees the click in a frame the window draws, so it maximizes
+                    // here, as a double click on a title bar does in GNOME.
                     (2, true) => window.zoom_window(),
+                    // The move starts in `on_mouse_move`, see `moving_window`.
                     (1, true) => v.moving_window = true,
+                    // A frame from the system moves the window itself.
                     _ => {}
                 }
             }))
