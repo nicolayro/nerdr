@@ -88,7 +88,7 @@ Innstillingene i `~/.config/nerdr` og `~/.local/share/nerdr` står igjen, og kan
 ## Bygge fra kildekoden
 
 Krever [rustup](https://rustup.rs), som henter Rust-versjonen i `rust-toolchain.toml`
-selv, og Zig 0.17 for å bygge Ghostty til `nerdr-core`. Byggingen sier fra hvis Zig
+selv, og Zig 0.17 for å bygge libghostty-vt til `nerdr-core`. Byggingen sier fra hvis Zig
 er for gammel.
 
 Appen trenger i tillegg disse pakkene på Linux, med Vulkan for å tegne:
@@ -103,6 +103,8 @@ cargo build --release
 
 Legg `nerdr` og `nerdr-core` fra `target/release` i samme mappe i `PATH`, eller
 sett `NERDR_CORE`. Appen bygges for seg, se [app/README.md](app/README.md).
+`nerdr` åpner appen bare på macOS ennå. På Linux bygges den med
+`cargo build --release -p nerdr-app` og startes med `target/release/nerdr-app`.
 
 ## Utvikle
 
