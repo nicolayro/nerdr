@@ -75,13 +75,13 @@ impl Render for TerminalView {
                         .flex_col()
                         .flex_none()
                         .w(px(self.list_width))
-                        .child(topbar::render(self, true, cx))
+                        .child(topbar::render(self, true, window, cx))
                         .child(div().flex().flex_1().min_h_0().child(agents::render(self, window, cx)))
                         .children(topbar::build_tag(self).map(|tag| div().flex().px(px(12.0)).py(px(8.0)).child(tag.flex_shrink()))),
                 )
                 .child(cards)
         } else {
-            body.flex_col().child(topbar::render(self, false, cx)).child(cards)
+            body.flex_col().child(topbar::render(self, false, window, cx)).child(cards)
         };
         div()
             .flex()
@@ -105,11 +105,26 @@ impl Render for TerminalView {
             // The window covers the transparent title bar, so macOS does not see the double
             // click. Here it also reaches the room above the cards, which is no element's.
             .on_mouse_down(MouseButton::Left, cx.listener(|v, e: &MouseDownEvent, window, _| {
-                if e.click_count == 2 && f32::from(e.position.y) < topbar::HEIGHT * v.zoom() {
-                    window.titlebar_double_click();
+                if !v.in_bar(e) {
+                    return;
+                }
+                match (e.click_count, topbar::own_frame(window)) {
+                    (2, false) => window.titlebar_double_click(),
+                    (2, true) => window.zoom_window(),
+                    (1, true) => v.moving_window = true,
+                    _ => {}
                 }
             }))
-            .on_mouse_move(cx.listener(|v, e: &MouseMoveEvent, _, cx| {
+            .on_mouse_down(MouseButton::Right, cx.listener(|v, e: &MouseDownEvent, window, _| {
+                if v.in_bar(e) && topbar::own_frame(window) && window.window_controls().window_menu {
+                    window.show_window_menu(e.position);
+                }
+            }))
+            .on_mouse_move(cx.listener(|v, e: &MouseMoveEvent, window, cx| {
+                if std::mem::take(&mut v.moving_window) && e.pressed_button == Some(MouseButton::Left) {
+                    window.start_window_move();
+                    return;
+                }
                 if let Some(i) = v.panes.iter().position(|p| p.selecting) {
                     match e.pressed_button {
                         Some(MouseButton::Left) => v.drag_selection(i, e.position),
@@ -132,6 +147,7 @@ impl Render for TerminalView {
                 cx.notify();
             }))
             .on_mouse_up(MouseButton::Left, cx.listener(|v, _: &MouseUpEvent, _, cx| {
+                v.moving_window = false;
                 if let Some(i) = v.panes.iter().position(|p| p.selecting) {
                     v.end_selection(i);
                     cx.notify();
@@ -144,6 +160,12 @@ impl Render for TerminalView {
             .relative()
             .flex_col()
             .child(body)
+            // The bar ends at the list, and the buttons stand above the cards.
+            .when(side, |d| {
+                d.children(
+                    topbar::window_buttons(self, window).map(|b| b.absolute().top_0().right(px(topbar::RIGHT)).h(px(topbar::HEIGHT))),
+                )
+            })
             .children(self.picker.as_ref().map(|v| picker::render(self, v, cx)))
             .children(self.task.as_ref().map(|t| crate::task::render_popup(self, t, cx)))
             .children(self.search.as_ref().map(|s| crate::search::render(self, s, window, cx)))
@@ -153,6 +175,10 @@ impl Render for TerminalView {
 }
 
 impl TerminalView {
+    fn in_bar(&self, e: &MouseDownEvent) -> bool {
+        f32::from(e.position.y) < topbar::HEIGHT * self.zoom()
+    }
+
     fn padded(d: gpui::Div) -> gpui::Div {
         d.flex_1().min_w_0().min_h_0().pt(px(PADDING_TOP)).px(px(PADDING_SIDE)).pb(px(PADDING_BOTTOM))
     }
