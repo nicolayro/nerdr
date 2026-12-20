@@ -8,10 +8,10 @@ publish.workspace = true
 [dependencies]
 futures = "0.3"
 # Forken av jetdiff, til endringene er i jetdiff selv.
-jetdiff-app = { git = "https://github.com/nicolayro/jetdiff", rev = "a62d40c719dd285a06c00a965275bc07fc3b201b" }
-jetdiff-git = { git = "https://github.com/nicolayro/jetdiff", rev = "a62d40c719dd285a06c00a965275bc07fc3b201b" }
-jetdiff-ui = { git = "https://github.com/nicolayro/jetdiff", rev = "a62d40c719dd285a06c00a965275bc07fc3b201b" }
-jetdiff-viewmodel = { git = "https://github.com/nicolayro/jetdiff", rev = "a62d40c719dd285a06c00a965275bc07fc3b201b" }
+jetdiff-app = { git = "https://github.com/nicolayro/jetdiff", rev = "56aa3cc6179ce59484d278509b049a57a65f7f72" }
+jetdiff-git = { git = "https://github.com/nicolayro/jetdiff", rev = "56aa3cc6179ce59484d278509b049a57a65f7f72" }
+jetdiff-ui = { git = "https://github.com/nicolayro/jetdiff", rev = "56aa3cc6179ce59484d278509b049a57a65f7f72" }
+jetdiff-viewmodel = { git = "https://github.com/nicolayro/jetdiff", rev = "56aa3cc6179ce59484d278509b049a57a65f7f72" }
 gpui = { version = "0.3.0", default-features = false, features = ["font-kit"] }
 # Shaders compile at start, so building needs no Metal toolchain from Xcode.
 gpui_platform = { version = "0.3.0", default-features = false, features = ["font-kit", "runtime_shaders"] }
