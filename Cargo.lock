@@ -3554,6 +3554,7 @@ dependencies = [
  "jetdiff-git",
  "jetdiff-ui",
  "jetdiff-viewmodel",
+ "libc",
  "nerdr-client",
  "nerdr-core-protocol",
  "objc",

@@ -37,3 +37,4 @@ harness = false
 # Without a backend GPUI runs headless on Linux and opens no window.
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui_platform = { version = "0.3.0", default-features = false, features = ["font-kit", "wayland", "x11"] }
+libc = "0.2"
