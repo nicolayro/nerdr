@@ -96,7 +96,7 @@ bundelen.
   grupperingen av kortene, og tittelen øverst i rammen rundt terminalen.
 - `agents.rs`: lista til venstre.
 - `diff.rs`: jetdiff i stedet for terminalen, i fargene til appen. jetdiff hentes fra branchen
-  `nerdr` i forken `nicolayro/jetdiff`, med Rust 1.99.
+  `nerdr-gpui-03` i forken `nicolayro/jetdiff`.
 - `core.rs`: koblingen til kjernen, med en tråd som sender meldingene videre til GPUI.
   Lista, tilstandene og søket kommer fra `nerdr-client` (`Roster`, `list`, `search`).
 - `shell_env.rs`: miljøet fra login-skallet.
