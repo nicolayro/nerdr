@@ -8,7 +8,8 @@ tmux brukes bare som vert for nerdr i `scripts/tui-test.sh`.
 ## Oppbygning
 
 - `core/` er nerdr-core. Den er på engelsk og har sin egen `CLAUDE.md` og
-  `docs/design.md`. Første bygg trenger Zig og `core/scripts/fetch-ghostty.sh`.
+  `docs/design.md`. Bygget laster ned libghostty-vt ferdigbygd, og Zig trengs bare
+  for å bumpe Ghostty.
 - `client/` er nerdr-client, på engelsk. Den vet ikke hvordan noe vises: tilkoblingen
   til nerdr-core (`link`), terminalene (`terminal`, `roster`), Claude-ene og hva som
   venter på deg (`agent`), rekkefølgen i lista (`list`), hva som ryddes bort

@@ -1,0 +1,57 @@
+# Gjør libghostty-vt klar for build.rs. Har ghostty.sha256 en sjekksum for
+# commiten og targetet, laster build.rs ned biblioteket selv, og ingenting
+# trengs her. Ellers settes Zig opp, og biblioteket hentes fra cachen eller
+# bygges fra kilden.
+name: libghostty
+description: Zig og libghostty-cache når det ikke finnes et ferdigbygd bibliotek
+inputs:
+  target:
+    required: true
+  # En cache fra en tag kan bare leses av den taggen, så bare main lagrer.
+  lagre:
+    default: "false"
+outputs:
+  # Biblioteket er klart uten å bygges: ferdigbygd eller i cachen.
+  cache-hit:
+    value: >-
+      ${{ steps.ferdig.outputs.finnes == 'true'
+      || steps.lagret.outputs.cache-hit == 'true'
+      || steps.hentet.outputs.cache-hit == 'true' }}
+runs:
+  using: composite
+  steps:
+    - id: ferdig
+      shell: bash
+      run: |
+        dir=core/crates/ghostty-sys
+        c=$(cat "$dir/ghostty.commit")
+        if [ -f "$dir/ghostty.sha256" ] \
+          && [ "$(head -n 1 "$dir/ghostty.sha256")" = "# ghostty $c" ] \
+          && grep -q "  libghostty-vt-${{ inputs.target }}.a.gz$" "$dir/ghostty.sha256"; then
+          echo finnes=true >> "$GITHUB_OUTPUT"
+        fi
+    - if: steps.ferdig.outputs.finnes != 'true'
+      uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+      with:
+        version: 0.17.1
+    # Bare biblioteket caches. Finnes det, trenger build.rs verken kilden eller
+    # Zig-pakkene. Nøkkelen er Rust-targetet og ikke runneren, fordi
+    # x86_64-apple-darwin bygges på en ARM-runner.
+    - if: steps.ferdig.outputs.finnes != 'true' && inputs.lagre == 'true'
+      id: lagret
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/nerdr-core/ghostty/lib
+        key: ghostty-${{ inputs.target }}-zig0.17.1-${{ hashFiles('core/crates/ghostty-sys/ghostty.commit') }}
+    - if: steps.ferdig.outputs.finnes != 'true' && inputs.lagre != 'true'
+      id: hentet
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/nerdr-core/ghostty/lib
+        key: ghostty-${{ inputs.target }}-zig0.17.1-${{ hashFiles('core/crates/ghostty-sys/ghostty.commit') }}
+    - if: >-
+        steps.ferdig.outputs.finnes != 'true'
+        && steps.lagret.outputs.cache-hit != 'true'
+        && steps.hentet.outputs.cache-hit != 'true'
+      shell: bash
+      run: core/scripts/fetch-ghostty.sh

@@ -1,0 +1,83 @@
+# Bygger libghostty-vt fra commiten i ghostty.commit for hvert target, og legger
+# dem i releasen ghostty-<commit>, som build.rs laster dem ned fra. Sjekksummene
+# står i oppsummeringen av kjøringen og skal inn i
+# core/crates/ghostty-sys/ghostty.sha256. Til de er der, bygges libghostty fra
+# kilden med Zig.
+#
+# Releasen er en prerelease og aldri «latest», fordi installer.sh henter den
+# siste releasen. Filer som finnes, erstattes ikke, siden sjekksummene deres kan
+# være committet. Skal noe bygges på nytt, slett releasen først.
+name: libghostty
+
+on:
+  push:
+    branches: [main]
+    paths: [core/crates/ghostty-sys/ghostty.commit]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bygg:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup target add ${{ matrix.target }}
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: 0.17.1
+      - run: core/scripts/fetch-ghostty.sh
+      - run: cargo build -p ghostty-sys --locked --target ${{ matrix.target }}
+        env:
+          NERDR_GHOSTTY_FROM_SOURCE: "1"
+      # -n holder navn og tid utenfor, så samme bibliotek gir samme fil.
+      - run: |
+          c=$(cat core/crates/ghostty-sys/ghostty.commit)
+          gzip -9nc ~/.cache/nerdr-core/ghostty/lib/"$c"-*-zig*/libghostty-vt.a \
+            > libghostty-vt-${{ matrix.target }}.a.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: libghostty-vt-${{ matrix.target }}
+          path: libghostty-vt-${{ matrix.target }}.a.gz
+
+  publiser:
+    needs: bygg
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: libghostty-vt-*
+          merge-multiple: true
+          path: lib
+      - run: |
+          c=$(cat core/crates/ghostty-sys/ghostty.commit)
+          tag=ghostty-$(printf %.7s "$c")
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --prerelease --latest=false --title "libghostty-vt $tag" \
+              --notes "libghostty-vt fra ghostty-org/ghostty@$c, for build.rs i ghostty-sys."
+          fi
+          gh release upload "$tag" lib/*.a.gz --repo "$GITHUB_REPOSITORY"
+          {
+            echo "Innholdet i core/crates/ghostty-sys/ghostty.sha256:"
+            echo '```'
+            echo "# ghostty $c"
+            (cd lib && sha256sum *.a.gz)
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ github.token }}

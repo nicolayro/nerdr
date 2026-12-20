@@ -41,6 +41,8 @@ cargo test && cargo clippy --all-targets -- -D warnings && cargo build
 - Never run a bare `nerdr-core server` from an agent shell for the real
   session: that core and every terminal in it would take the agent's
   environment.
-- First build on a machine needs Zig (version from Ghostty's `build.zig.zon`) and
-  `core/scripts/fetch-ghostty.sh`. libghostty is built once per Ghostty commit into
-  `~/.cache/nerdr-core/ghostty`, shared by all worktrees. Do not delete that cache.
+- libghostty-vt is downloaded prebuilt into `~/.cache/nerdr-core/ghostty`, shared by
+  all worktrees. Building it from source, with `NERDR_GHOSTTY_FROM_SOURCE=1` or for a
+  commit without hashes in `ghostty.sha256`, needs Zig (version from Ghostty's
+  `build.zig.zon`) and `core/scripts/fetch-ghostty.sh`, and takes minutes, so do not
+  delete that cache.
