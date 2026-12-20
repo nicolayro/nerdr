@@ -270,7 +270,7 @@ impl TerminalView {
                 v.focus_pane(i, w);
                 cx.notify();
             }))
-            .on_action(cx.listener(|v, _: &crate::diff::Quit, w, cx| {
+            .on_action(cx.listener(|v, _: &jetdiff_ui::Quit, w, cx| {
                 v.toggle_diff(w, cx);
                 cx.notify();
             }))

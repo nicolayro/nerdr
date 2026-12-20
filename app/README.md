@@ -35,7 +35,7 @@ Appen er ikke med i `default-members`, så `cargo test` bygger ikke GPUI. Bruk
 
 På macOS tegner `cargo build -p nerdr-core && cargo test -p nerdr-app --test screenshot -- --ignored`
 vinduet med Metal uten å vise det, mot en egen kjerne, og skriver det til
-`target/skjermbilder/vindu.png`. Uten `--ignored` hopper testen over, siden CI ikke har GPU.
+`target/skjermbilder/vindu.png` og med diffen åpen til `diff.png`. Uten `--ignored` hopper testen over, siden CI ikke har GPU.
 
 ## Taster
 

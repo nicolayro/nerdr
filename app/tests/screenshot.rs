@@ -22,7 +22,7 @@ mod mac {
     use std::sync::Arc;
     use std::time::{Duration, Instant};
 
-    use gpui::{VisualTestAppContext, px, size};
+    use gpui::{Focusable, VisualTestAppContext, px, size};
     use nerdr_app::for_tests::{Assets, Saved, Target, connect_at};
 
     /// Its own core, which goes with the test, so it never sees the user's terminals.
@@ -67,12 +67,51 @@ mod mac {
             core
         }
 
+        /// A repo with a change that is not committed, for the diff.
+        fn make_repo(&self) -> PathBuf {
+            let repo = self.folder.join("repo");
+            std::fs::create_dir_all(&repo).unwrap();
+            let git = |args: &[&str]| {
+                let ok = Command::new("git")
+                    .args(["-c", "user.name=nerdr", "-c", "user.email=nerdr@example.invalid", "-c", "commit.gpgsign=false"])
+                    .args(args)
+                    .current_dir(&repo)
+                    .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                    .stdout(Stdio::null())
+                    .status()
+                    .unwrap()
+                    .success();
+                assert!(ok, "git {args:?}");
+            };
+            git(&["init", "-q", "-b", "main"]);
+            std::fs::write(repo.join("hilsen.rs"), "fn main() {\n    println!(\"hei\");\n}\n").unwrap();
+            git(&["add", "."]);
+            git(&["commit", "-q", "-m", "Hilsen"]);
+            std::fs::write(repo.join("hilsen.rs"), "fn main() {\n    println!(\"hei fra gpui 0.3\");\n}\n").unwrap();
+            repo
+        }
+
+        /// As `nerdr diff` does. Cmd+D shows a diff only for a Claude.
+        fn ask_diff(&self, id: &str, repo: &Path) {
+            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis();
+            let ok = Command::new(&self.binary)
+                .args(["label", id])
+                .arg(format!("nerdr.diff={}", repo.display()))
+                .arg(format!("nerdr.diff.bedt={now}"))
+                .env("NERDR_CORE_SOCKET", &self.socket)
+                .stdout(Stdio::null())
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok, "label {id}");
+        }
+
         /// A terminal whose screen stays the same, so the picture does too.
-        fn start_terminal(&self) -> String {
+        fn start_terminal(&self, folder: &Path) -> String {
             let out = Command::new(&self.binary)
                 .args(["start", "--json", "--session-name", "skjermbilde", "--", "/bin/sh", "-c"])
                 .arg("printf 'Skjermbilde av nerdr-app\\n\\nTegnet av gpui 0.3 uten vindu.\\n'; exec sleep 600")
-                .current_dir(&self.folder)
+                .current_dir(folder)
                 .env("NERDR_CORE_SOCKET", &self.socket)
                 .output()
                 .unwrap();
@@ -92,7 +131,8 @@ mod mac {
 
     pub fn screenshot() {
         let core = Core::start();
-        let id = core.start_terminal();
+        let repo = core.make_repo();
+        let id = core.start_terminal(&repo);
         let link = connect_at(&core.socket, &core.binary).unwrap();
 
         let platform = std::rc::Rc::new(gpui_platform_macos::MacPlatform::new(false));
@@ -102,21 +142,26 @@ mod mac {
         let mut link = Some(link);
         let window = cx
             .open_offscreen_window(size(px(1310.0), px(720.0)), |window, cx| {
-                nerdr_app::build_view(link.take().unwrap(), Target::Existing(id.into()), &saved, window, cx)
+                nerdr_app::build_view(link.take().unwrap(), Target::Existing(id.clone().into()), &saved, window, cx)
             })
             .unwrap();
 
-        // The core answers on its own threads, which the test dispatcher does not wait for.
-        for _ in 0..40 {
-            std::thread::sleep(Duration::from_millis(25));
-            cx.run_until_parked();
-        }
-        let image = cx.capture_screenshot(window.into()).unwrap();
-
         let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/skjermbilder");
         std::fs::create_dir_all(&folder).unwrap();
-        let file = folder.join("vindu.png");
-        image.save(&file).unwrap();
-        println!("{}", file.display());
+        let save = |cx: &mut VisualTestAppContext, name: &str| {
+            // The core and git answer on their own threads, which the test dispatcher does not wait for.
+            for _ in 0..40 {
+                std::thread::sleep(Duration::from_millis(25));
+                cx.run_until_parked();
+            }
+            let file = folder.join(name);
+            cx.capture_screenshot(window.into()).unwrap().save(&file).unwrap();
+            println!("{}", file.display());
+        };
+        // The window opens without focus, and `open_window` gives it to the view.
+        window.update(&mut cx, |view, window, cx| window.focus(&view.focus_handle(cx), cx)).unwrap();
+        save(&mut cx, "vindu.png");
+        core.ask_diff(&id, &repo);
+        save(&mut cx, "diff.png");
     }
 }

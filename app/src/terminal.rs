@@ -906,22 +906,22 @@ impl TerminalView {
 
     fn set_diff(&mut self, id: TerminalId, source: crate::diff::Source, diff: crate::diff::Diff, window: &mut Window, cx: &mut Context<Self>) {
         if let Ok(view) = &diff {
-            cx.subscribe_in(view, window, |v, _, e: &crate::diff::OpenSource, window, cx| v.open_editor(e, window, cx)).detach();
+            cx.subscribe_in(view, window, |v, _, e: &jetdiff_ui::OpenSource, window, cx| v.open_editor(e, window, cx)).detach();
             let terminal = id.clone();
-            cx.subscribe(view, move |v, _, e: &crate::diff::CommentWritten, _| v.send_comment(&terminal, e)).detach();
+            cx.subscribe(view, move |v, _, e: &jetdiff_ui::CommentWritten, _| v.send_comment(&terminal, e)).detach();
         }
         self.diffs.insert(id, (source, diff));
     }
 
-    fn send_comment(&mut self, terminal: &TerminalId, e: &crate::diff::CommentWritten) {
+    fn send_comment(&mut self, terminal: &TerminalId, e: &jetdiff_ui::CommentWritten) {
         // Enter in a shell would run the comment.
         let Some(card) = self.terminals.iter().find(|c| c.id == *terminal && c.claude_pid.is_some()) else { return };
         let Some((source, _)) = self.diffs.get(terminal) else { return };
         let path = std::path::Path::new(&e.path);
         let path = path.strip_prefix(&source.folder).unwrap_or(path);
         let version = match e.side {
-            crate::diff::Side::Left => "gammel kode",
-            crate::diff::Side::Right => "ny kode",
+            jetdiff_viewmodel::Side::Left => "gammel kode",
+            jetdiff_viewmodel::Side::Right => "ny kode",
         };
         let pr = source.pr.as_deref().and_then(crate::diff::pr_number);
         let pr = pr.map(|n| format!("PR #{n}, ")).unwrap_or_default();
@@ -956,7 +956,7 @@ impl TerminalView {
     }
 
     /// Neovim beside the diff, in the agent's session, and back to the diff when it exits.
-    fn open_editor(&mut self, e: &crate::diff::OpenSource, window: &mut Window, cx: &mut Context<Self>) {
+    fn open_editor(&mut self, e: &jetdiff_ui::OpenSource, window: &mut Window, cx: &mut Context<Self>) {
         let Some(from) = self.current().cloned() else { return };
         let Some(card) = self.card_of(&from) else { return };
         let params = StartParams {
