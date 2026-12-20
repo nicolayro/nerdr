@@ -132,7 +132,7 @@ fn open_window(cx: &mut App, target: Target, link: Option<Link>) -> bool {
             appears_transparent: true,
             traffic_light_position: Some(point(px(12.0), px(12.0))),
         }),
-        // The app moves it, see `frame::start_move`.
+        // Or macOS takes every drag in the top strip, also the title a card is moved by.
         is_movable: !cfg!(target_os = "macos"),
         // GNOME gives no frame on Wayland, and GPUI says there is one when not asked for this.
         window_decorations: cfg!(target_os = "linux").then_some(WindowDecorations::Client),

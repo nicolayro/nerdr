@@ -136,7 +136,7 @@ impl Render for TerminalView {
             }))
             .on_mouse_move(cx.listener(|v, e: &MouseMoveEvent, window, cx| {
                 if std::mem::take(&mut v.moving_window) && e.pressed_button == Some(MouseButton::Left) {
-                    frame::start_move(window);
+                    window.start_window_move();
                     return;
                 }
                 if let Some(i) = v.panes.iter().position(|p| p.selecting) {

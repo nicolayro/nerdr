@@ -21,10 +21,6 @@ serde_json = "1"
 # Already in GPUI, for the glows as images.
 image = { version = "0.25", default-features = false }
 
-# GPUI brings it already. The app needs it to move the window, see `frame::start_move`.
-[target.'cfg(target_os = "macos")'.dependencies]
-objc = "0.2"
-
 # The screenshot test, so the release build gets no test support.
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 gpui = { version = "0.3.0", default-features = false, features = ["font-kit", "test-support"] }
