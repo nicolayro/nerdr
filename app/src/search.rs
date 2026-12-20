@@ -680,7 +680,7 @@ fn excerpt(text: &str, query: &str) -> (Vec<String>, bool, bool) {
 mod tests {
     use super::*;
 
-    fn key(s: &str) -> Keystroke {
+    fn key(s: &'static str) -> Keystroke {
         Keystroke::parse(s).unwrap()
     }
 
