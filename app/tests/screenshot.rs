@@ -7,12 +7,12 @@
 
 fn main() {
     // As `#[ignore]` would, since CI has no GPU.
-    if !std::env::args().any(|a| a == "--ignored") {
+    if std::env::args().any(|a| a == "--ignored") {
+        #[cfg(target_os = "macos")]
+        mac::screenshot();
+    } else {
         println!("screenshot: ignored, run it with --ignored");
-        return;
     }
-    #[cfg(target_os = "macos")]
-    mac::screenshot();
 }
 
 #[cfg(target_os = "macos")]
