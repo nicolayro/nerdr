@@ -104,8 +104,9 @@ Innstillingene i `~/.config/nerdr` og `~/.local/share/nerdr` står igjen, og kan
 ## Bygge fra kildekoden
 
 Krever [rustup](https://rustup.rs), som henter Rust-versjonen i `rust-toolchain.toml`
-selv, og Zig 0.17 for å bygge libghostty-vt til `nerdr-core`. Byggingen sier fra hvis Zig
-er for gammel.
+selv. libghostty-vt til `nerdr-core` lastes ned ferdigbygd første gang. Zig 0.17 trengs
+bare på en plattform uten ferdigbygd bibliotek eller med `NERDR_GHOSTTY_FROM_SOURCE=1`, og
+da må `core/scripts/fetch-ghostty.sh` kjøres først.
 
 Appen trenger i tillegg disse pakkene på Linux, med Vulkan for å tegne:
 
@@ -113,7 +114,6 @@ Appen trenger i tillegg disse pakkene på Linux, med Vulkan for å tegne:
 - Debian og Ubuntu: `sudo apt install build-essential libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libfontconfig-dev libvulkan1 mesa-vulkan-drivers`
 
 ```
-core/scripts/fetch-ghostty.sh
 cargo build --release
 ```
 

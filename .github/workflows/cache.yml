@@ -46,16 +46,11 @@ jobs:
           sudo apt-get update && sudo apt-get install -y
           libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libfontconfig-dev
       - run: rustup target add ${{ matrix.target }}
-      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
-        with:
-          version: 0.17.1
       - id: ghostty
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: ./.github/actions/libghostty
         with:
-          path: ~/.cache/nerdr-core/ghostty/lib
-          key: ghostty-${{ matrix.target }}-zig0.17.1-${{ hashFiles('core/crates/ghostty-sys/ghostty.commit') }}
-      - if: steps.ghostty.outputs.cache-hit != 'true'
-        run: core/scripts/fetch-ghostty.sh
+          target: ${{ matrix.target }}
+          lagre: "true"
       - id: rust
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:

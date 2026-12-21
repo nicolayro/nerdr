@@ -461,6 +461,15 @@ needs in a label.
 - **Ghostty without a submodule.** Cargo fetches submodules of git dependencies,
   which would pull Ghostty into every build of a client elsewhere. `fetch-ghostty.sh` fetches a
   pinned commit instead.
+- **libghostty-vt prebuilt.** `.github/workflows/ghostty.yml` builds it for each release
+  target into the release `ghostty-<commit>`, and `build.rs` downloads it when
+  `ghostty.sha256` has the target's hash for the pinned commit. Clients and forks then build
+  without Zig, from upstream's release, so a fork needs none of its own. Without a hash, or
+  with `NERDR_GHOSTTY_FROM_SOURCE=1`, it is built from source.
+- **Bumping Ghostty.** `ghostty.commit` is the commit of a `vt-*` tag. Change it, run
+  `fetch-ghostty.sh` and `gen-ghostty-bindings.sh`, and push. `ghostty.yml` then runs on
+  main, and its summary holds the new `ghostty.sha256`, which is committed next. Until
+  then, builds need Zig.
 - **An explicit Zig target.** Without one Zig builds for the build machine's newest CPU
   instructions, which crash older CPUs.
 
